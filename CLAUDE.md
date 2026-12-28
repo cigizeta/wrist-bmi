@@ -58,7 +58,7 @@ The gain over BMI is small, and the essay says so. Keep these limits wherever th
 - The index has no categories: we claim no boundaries, neither BMI's nor our own. The page says so
   under the calculator's results and in its last section, which also says that it is not medical
   advice. Both must stay.
-- Adjusting BMI for frame size is not new. Cite earlier work, and say when only an abstract was read.
+- Adjusting BMI for frame size is not new. Cite earlier work, and link to what was read.
 
 ## The page stays self-contained
 
