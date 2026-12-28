@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMI with a wrist</title>
+<meta name="description" content="A body mass index that includes wrist circumference, with exponents fitted on data.">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+/* The same palette and layout as cigizeta.github.io, light and dark. */
+:root{color-scheme:light;--bg:#f4efe2;--surface:#fffdf7;--text:#24382c;--muted:#5a6b60;--accent:#2f4a3a;--brass:#8a6626;--rule:#ddd4bf;--link-blue:#0072b2}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1c2c23;--surface:#243a2e;--text:#ece6d6;--muted:#a9b3a7;--accent:#e3c27a;--brass:#c9a04e;--rule:#34503f;--link-blue:#56b4e9}}
+*{box-sizing:border-box}
+body{max-width:52rem;margin:0 auto;padding:0 1rem 2rem;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,sans-serif}
+/* The page's colors, inverted. The negative margin cancels the body's padding, so the bar is as wide as the page. */
+.top{display:flex;justify-content:flex-end;gap:1.5rem;margin:0 -1rem;padding:0 1rem;background:var(--text)}
+.top a{padding:.6rem 0;color:var(--bg);text-decoration:none}
+.top a:hover{text-decoration:underline}
+.top a:focus-visible{outline-color:var(--bg);outline-offset:-3px}
+.hero{padding:3rem 0 2rem;border-bottom:1px solid var(--rule);margin-bottom:1.5rem}
+/* The title and the introduction on the left, the icon on the right, all aligned at the top. */
+.hero{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;column-gap:2rem;align-items:start}
+.hero img{grid-column:2;grid-row:1/3;width:7rem;height:7rem}
+.hero h1{margin:0;color:var(--brass);font-size:3rem;line-height:1.1}
+.hero p{grid-column:1;margin:1.5rem 0 0;color:var(--muted);font-size:1.2rem}
+h2{color:var(--accent);font-size:1.35rem;margin:2rem 0 .75rem}
+p{margin:0 0 1rem}
+a{color:var(--link-blue);text-underline-offset:.15em}
+a:hover{color:var(--brass)}
+.formula{font:italic 1.5rem/1.3 Georgia,serif;margin:1.5rem 0;display:flex;align-items:center;gap:.5rem}
+.formula.small{font-size:1.1rem;margin:.75rem 0}
+ol,ul{margin:0 0 1rem;padding-left:1.5rem}
+li{margin-bottom:.75rem}
+.frac{display:inline-block;text-align:center}
+.frac span{display:block;padding:0 .5rem}
+.frac span:first-child{border-bottom:2px solid}
+sup,sub{font-size:.62em;font-style:normal;line-height:0}
+form{margin:0 0 1.5rem}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+label{display:block;font-size:.9rem;color:var(--muted)}
+input[type=text],select{width:100%;font:inherit;font-size:1.15rem;color:var(--text);background:var(--surface);border:1px solid var(--muted);border-radius:6px;padding:.5rem .6rem;margin-top:.25rem;min-height:46px}
+input[aria-invalid=true]{border-color:#c0392b}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none}
+.units{margin-bottom:1rem}
+/* US units need a fourth field: four in a row on a wide screen, two by two on a phone. */
+.row.us{grid-template-columns:repeat(4,1fr)}
+@media (max-width:30rem){.row.us{grid-template-columns:1fr 1fr}}
+.out{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:2px solid var(--accent);border-radius:6px;text-align:center;font-variant-numeric:tabular-nums}
+.out div{padding:1rem .5rem}
+.out div+div{border-left:1px solid var(--rule)}
+.out strong{display:block;font-size:2.8rem;line-height:1.2;font-weight:400}
+.out div:first-child strong{color:var(--brass);font-weight:650}
+.out span{font-size:.95rem;color:var(--muted)}
+#msg{margin:.75rem 0}
+table{border-collapse:collapse;width:100%;margin-bottom:1rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.45rem .5rem .45rem 0;border-bottom:1px solid var(--rule)}
+th{font-weight:500;color:var(--muted);font-size:.9rem}
+td+td,th+th{text-align:right}
+td:last-child,th:last-child{padding-right:0}
+.site-footer{margin-top:3rem;border-top:1px solid var(--rule);padding-top:.4rem;color:var(--muted);font-size:.85rem}
+@media (max-width:30rem){body{font-size:16px}.hero h1{font-size:2.4rem}.hero{column-gap:1rem}.hero img{grid-row:1;width:5rem;height:5rem}.hero p{grid-column:1/3}}
+</style>
+</head>
+<body>
+<nav class="top"><a href="https://github.com/cigizeta/wrist-bmi">GitHub</a><a href="https://cigizeta.github.io/">Author</a></nav>
+<main>
+<section class="hero">
+<h1>BMI with a wrist</h1>
+<img src="icon.svg" alt="" width="112" height="112">
+<p>BMI treats two people of the same height as if they had the same skeleton. Wrist circumference is a cheap measure of frame size, so this formula includes it.</p>
+</section>
+
+<div class="formula" role="img" aria-label="I equals k times W, divided by H to the p times C to the q">
+<span>I = k</span><span class="frac"><span>W</span><span>H<sup>p</sup> C<sup>q</sup></span></span>
+</div>
+<p>W is weight in kg, H is height in metres, C is wrist circumference in cm. The constants k, p and q are open to calibration. With p = 2, q = 0 and k = 1, this is the ordinary BMI.</p>
+
+<h2>The result</h2>
+<p>We fitted the constants on 250 men and 184 women, and ended with one formula for everyone:</p>
+<div class="formula" role="img" aria-label="I equals 3.35 times W, divided by H to the 1.73 times C to the 0.48">
+<span>I = 3.35</span><span class="frac"><span>W</span><span>H<sup>1.73</sup> C<sup>0.48</sup></span></span>
+</div>
+<p>You can try it here. The rest of the page tells how we got there, <a href="#fitting">step by step</a>.</p>
+
+<h2>Calculator</h2>
+
+<form id="f" autocomplete="off">
+<label class="units">Units<select id="u"><option value="metric">Metric (kg, cm)</option><option value="us">US (lb, ft, in)</option></select></label>
+<div class="row" id="row">
+<label><span id="wl">Weight, kg</span><input type="text" inputmode="decimal" id="w" value="70"></label>
+<label id="ftl" hidden>Height, ft<input type="text" inputmode="decimal" id="ft"></label>
+<label><span id="hl">Height, cm</span><input type="text" inputmode="decimal" id="h" value="175"></label>
+<label><span id="cl">Wrist, cm</span><input type="text" inputmode="decimal" id="c" value="18"></label>
+</div>
+</form>
+
+<div class="out" aria-live="polite">
+<div><span>BMI with a wrist</span><strong id="i"></strong></div>
+<div><span>Ordinary BMI</span><strong id="b"></strong></div>
+</div>
+<p id="msg" role="status"></p>
+<p><b>Do not read the first number against the usual BMI limits,</b> such as 25 for overweight. They were set for BMI, and nobody has set any for this index.</p>
+<p>Everything is computed in your browser. Nothing you type is sent anywhere.</p>
+
+<h2 id="fitting">The data</h2>
+<p>We used two public datasets, one for each sex. Both give weight, height, wrist circumference and body fat measured by underwater weighing.</p>
+<ul>
+<li><b>Men:</b> 252 men, of whom we kept 250. One had a recorded height of 29.5 inches, an evident error, and one weighed 165 kg, far from all the others.<br>
+Johnson, R. W. (1996). <a href="https://jse.amstat.org/v4n1/datasets.johnson.html">Fitting Percentage of Body Fat to Simple Body Measurements</a>. <i>Journal of Statistics Education</i>, 4(1). Data supplied by A. Garth Fisher, Brigham Young University. We used the copy named <code>fat</code> in the R package <a href="https://github.com/cran/faraway">faraway</a>, by Julian Faraway.</li>
+<li><b>Women:</b> 184 college women aged 18 to 25.<br>
+Johnson, R. W. (2021). <a href="https://doi.org/10.1080/26939169.2021.1971585">Fitting Percentage of Body Fat to Simple Body Measurements: College Women</a>. <i>Journal of Statistics and Data Science Education</i>, 29(3). We used the copy named <code>Anthro_F</code> in the R package <a href="https://github.com/cran/LSTbook">LSTbook</a>, by Daniel Kaplan and Randall Pruim.</li>
+</ul>
+
+<h2>The method</h2>
+<p>To fit a formula to a group of people, we try pairs of exponents, score each pair by how well its index follows measured body fat, and keep the pair with the best score.</p>
+<ol>
+<li><b>Prepare the data.</b> For each person we need W, H, C and body fat y, as a percentage of weight. Body fat was not calculated from weight and height: each person was weighed under water, which gives the density of the body, and Siri's equation turns density into fat, y = 495 / density - 450.</li>
+<li><b>Compute the index for a candidate pair.</b> For given p and q, each person gets x = W / (H<sup>p</sup> C<sup>q</sup>). We leave k out: it would multiply every x by the same number, which cannot change the score. Weight needs no exponent of its own: raising the whole index to a power does not change who scores higher than whom, so only the sizes of p and q relative to it matter.</li>
+<li><b>Score the pair.</b> The score is Pearson's correlation between the index and body fat, where x&#772; and y&#772; are the averages:
+<div class="formula small" role="img" aria-label="r equals the sum of x minus mean x times y minus mean y, divided by the square root of the sum of x minus mean x squared times the sum of y minus mean y squared">
+<span>r =</span><span class="frac"><span>&Sigma;(x - x&#772;)(y - y&#772;)</span><span>&radic;[&Sigma;(x - x&#772;)<sup>2</sup> &Sigma;(y - y&#772;)<sup>2</sup>]</span></span>
+</div>
+It is 1 when the points lie exactly on a rising straight line, and 0 when there is no linear relation.</li>
+<li><b>Search for the best pair.</b> No formula gives the best p and q, so the computer searches with the Nelder-Mead method. It starts with a small triangle of three pairs near p = 1.5, q = 1, and scores each corner. It then replaces the worst corner with a better point, again and again. The triangle stretches when it finds higher ground and shrinks when it does not. The search stops when the corners, and their scores, differ by no more than 0.0001.</li>
+<li><b>Measure the uncertainty.</b> Other people would have given another pair. To see how different, we draw as many people as the group has, at random and with repetition, then search again. We do this 1,000 times. The middle 95% of the results gives an interval for each exponent.</li>
+<li><b>Test on people held out of the fit.</b> A formula always looks good on the people it was fitted to. So we split the group at random into ten parts, fit p and q on nine, and compute the correlation on the tenth, which the fit never saw. Each part takes its turn, over 20 random splits, and we average the 200 results.</li>
+</ol>
+
+<h2>First attempt: a formula for each sex</h2>
+<p>Men and women differ in size and body composition, so we began by fitting them separately:</p>
+<table>
+<tr><th>Group</th><th>p (95% interval)</th><th>q (95% interval)</th></tr>
+<tr><td>Men</td><td>1.87 (1.49 to 2.31)</td><td>0.67 (0.34 to 0.97)</td></tr>
+<tr><td>Women</td><td>1.53 (1.13 to 1.95)</td><td>0.35 (0.06 to 0.61)</td></tr>
+</table>
+<p>On people held out of the fit, each formula did a little better than BMI:</p>
+<table>
+<tr><th>Correlation with body fat</th><th>Men</th><th>Women</th></tr>
+<tr><td>BMI</td><td>0.735</td><td>0.753</td></tr>
+<tr><td>A formula for each sex</td><td>0.746</td><td>0.758</td></tr>
+</table>
+<p>The result raised two doubts. The gain was small, and among women too small to tell from chance. And the intervals overlap widely, so our data could not show that men and women need different exponents at all.</p>
+
+<h2>Second attempt: one formula for everyone</h2>
+<p>So we fitted a single pair to men and women together. The method is the same, except for the score: it is now the average of two correlations, one among men and one among women. A single correlation over everyone would mislead, because women carry more fat than men at the same index.</p>
+<p>The search ended at <b>p = 1.73</b> (1.44 to 2.02) and <b>q = 0.48</b> (0.26 to 0.67). We tested this formula on the same held-out people:</p>
+<table>
+<tr><th>Correlation with body fat</th><th>Men</th><th>Women</th></tr>
+<tr><td>BMI</td><td>0.735</td><td>0.753</td></tr>
+<tr><td>A formula for each sex</td><td>0.746</td><td>0.758</td></tr>
+<tr><td><b>One formula for everyone</b></td><td><b>0.746</b></td><td><b>0.757</b></td></tr>
+</table>
+
+<h2>Why we prefer one formula</h2>
+<p><b>It follows body fat better than BMI does,</b> among men and among women, on people it was not fitted to. The gain is small. Among men, its 95% interval stays above zero, from 0.002 to 0.027. Among women, the interval runs from -0.009 to 0.024, so a larger sample must confirm the gain.</p>
+<p><b>It predicts as well as two formulas, and it is simpler.</b> Nobody has to state their sex, and the same body always gets the same number, as with BMI.</p>
+<p>This does not show that men and women are alike. They may need different constants, but our data are too few to set them apart.</p>
+
+<h2>Last step: the scale</h2>
+<p>The exponents decide who scores higher than whom. The constant k, in front, only sets the scale, so we chose it last. We wanted a person of reference height H<sub>0</sub> and wrist C<sub>0</sub> to get their ordinary BMI, W / H<sub>0</sub><sup>2</sup>. Weight cancels out, which leaves:</p>
+<div class="formula" role="img" aria-label="k equals H zero to the p minus 2, times C zero to the q">
+<span>k = H<sub>0</sub><sup>p - 2</sup> C<sub>0</sub><sup>q</sup></span>
+</div>
+<p>Our reference body is 1.73 m tall with a 16.9 cm wrist, halfway between the average man and the average woman in our data. It gives <b>k = 3.35</b>, and completes the formula at the top of the page.</p>
+<p>A single scale suits neither sex exactly: at a BMI of 25, the average man in our data gets 24.35, and the average woman 25.73.</p>
+
+<h2>Check it yourself</h2>
+<p>The <a href="https://github.com/cigizeta/wrist-bmi">GitHub repository</a> holds the <a href="https://github.com/cigizeta/wrist-bmi/tree/main/data">data</a> and the <a href="https://github.com/cigizeta/wrist-bmi/blob/main/fit.py">Python script</a> that computes every result on this page.</p>
+
+<h2>Limits</h2>
+<ul>
+<li><b>The datasets are small,</b> and a larger one may move every constant.</li>
+<li><b>The women are college students</b> aged 18 to 25, mostly Caucasian, and were not chosen at random. Nothing here tests older women. If men and women did differ in our data, age could be the reason instead of sex.</li>
+</ul>
+
+<h2>Can you do better?</h2>
+<p>We found no large open dataset with wrist circumference and measured body fat for both men and women. If you have one, or the means to collect it, please calibrate the formula again.</p>
+
+<h2>Earlier work</h2>
+<p>Adjusting BMI for frame size is not new. This was a quick search, not a full review.</p>
+<ul>
+<li>In 1985, <a href="https://cambridge.org/core/services/aop-cambridge-core/content/view/DCD05391C5C4B50F3BBAC1B7F5A696AA/S000711458500037Xa.pdf/impact_of_adjustment_of_a_weightheight_index_wh2_for_frame_size_on_the_prediction_of_body_fatness.pdf">Rookus et al.</a> kept height squared and gave an exponent to a body diameter. The wrist diameter did not help them. Here both exponents are free, the wrist is a circumference, and the exponents are chosen to predict body fat.</li>
+<li>In the <a href="https://pubmed.ncbi.nlm.nih.gov/2132410">Caerphilly study</a>, adjusting BMI for wrist diameter gave a correlation with body fatness of 0.74, against 0.76 for BMI. We read only the abstract.</li>
+<li>In 2023, <a href="https://ora.ox.ac.uk/objects/uuid:d63f6104-ae1d-43a7-a8eb-25863965545b/files/rst74cr54p">Feng et al.</a> fitted the height exponent alone on 489,873 people. The best values for body fat were 2.16 for men and 1.33 for women, with no meaningful gain over BMI. That difference suggests that a larger dataset may bring back a formula for each sex.</li>
+</ul>
+
+<h2>Disclaimer</h2>
+<p>This essay and its calculator explore an idea about a formula. They give no medical advice.</p>
+<p>We define no categories. BMI has boundaries for underweight, normal weight, overweight and obesity. We left them out on purpose, and we do not claim that they, or any others, apply to this index. We compared it with body fat, never with health.</p>
+
+</main>
+
+<footer class="site-footer">
+First published <time>2026-12-28</time>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const LB=.45359237,IN=2.54;
+// Smallest and largest plausible values, in kg and cm. They catch typing errors and wrong units.
+const limits={w:[20,400],h:[100,250],c:[8,30]};
+const errors={
+  metric:{w:'Weight must be a number from 20 to 400 kg.',h:'Height must be a number from 100 to 250 cm.',c:'Wrist must be a number from 8 to 30 cm.'},
+  us:{w:'Weight must be a number from 45 to 880 lb.',h:'Height must be from 3 ft 4 in to 8 ft 2 in.',c:'Wrist must be a number from 3.2 to 11.8 in.'}};
+let units='metric';
+// The whole text must be a number, with a point or a comma for the decimals: parseFloat would read "80abc" as 80.
+const num=id=>{const t=$(id).value.trim().replace(',','.');return /^(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN};
+// The three measurements in kg and cm, whatever the units on screen; NaN where a field is wrong.
+function read(){
+  const m={w:num('w'),h:num('h'),c:num('c')};
+  if(units==='us'){
+    // Either height field may stay empty: "6 ft" and "72 in" are both complete heights.
+    const part=id=>$(id).value.trim()?num(id):0;
+    m.w*=LB;m.c*=IN;m.h=(part('ft')*12+part('h'))*IN;
+  }else if(m.h>=1&&m.h<=2.5)m.h*=100; // Typed in metres, as in 1.75.
+  for(const id in m){
+    const ok=m[id]>=limits[id][0]&&m[id]<=limits[id][1];
+    if(!ok)m[id]=NaN;
+    $(id).setAttribute('aria-invalid',!ok);
+  }
+  $('ft').setAttribute('aria-invalid',isNaN(m.h));
+  return m;
+}
+// Change the units on screen, and convert what is already typed; a wrong field becomes empty.
+function setUnits(to){
+  const m=read(),us=to==='us',put=(id,v)=>$(id).value=isNaN(v)?'':+v.toFixed(2);
+  units=$('u').value=to;
+  $('row').classList.toggle('us',us);$('ftl').hidden=!us;
+  $('wl').textContent=us?'Weight, lb':'Weight, kg';$('hl').textContent=us?'Height, in':'Height, cm';$('cl').textContent=us?'Wrist, in':'Wrist, cm';
+  put('w',us?m.w/LB:m.w);put('c',us?m.c/IN:m.c);
+  const inches=+(m.h/IN).toFixed(2),feet=Math.floor(inches/12);
+  put('ft',us?feet:NaN);put('h',us?inches-feet*12:m.h);
+}
+const index=(w,h,c)=>3.35*w/(h**1.73*c**.48);
+function update(){
+  const m=read(),h=m.h/100;
+  const wrong=Object.keys(m).filter(id=>isNaN(m[id]));
+  $('i').textContent=wrong.length?'--':index(m.w,h,m.c).toFixed(2);
+  $('b').textContent=wrong.length?'--':(m.w/h**2).toFixed(2);
+  $('msg').textContent=wrong.map(id=>errors[units][id]).join(' ');
+}
+$('f').addEventListener('input',e=>{if(e.target.id==='u')setUnits($('u').value);update()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+// Start in US units for a US visitor. The language alone is not enough: many Europeans browse in US English.
+if(/-US$/i.test(navigator.language)&&/^(America|US)\/|^Pacific\/Honolulu$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)){
+  setUnits('us');
+  $('w').value=155;$('ft').value=5;$('h').value=9;$('c').value=7;
+}
+update();
+</script>
+</body>
+</html>

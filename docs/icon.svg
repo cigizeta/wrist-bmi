@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>BMI with a wrist</title>
+  <rect width="64" height="64" rx="12" fill="#2f4a3a"/>
+  <!-- The hand: four fingers, the thumb, then the palm and the forearm in one shape. -->
+  <g fill="#f4efe2">
+    <rect x="21" y="12" width="4.75" height="18" rx="2.375"/>
+    <rect x="26.75" y="8" width="4.75" height="22" rx="2.375"/>
+    <rect x="32.5" y="9.5" width="4.75" height="20" rx="2.375"/>
+    <rect x="38.25" y="14" width="4.75" height="16" rx="2.375"/>
+    <path d="M40 36 L50 26" fill="none" stroke="#f4efe2" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M21 26 H43 V32 C43 38 39 41 40 46 L44 64 H20 L24 46 C25 41 21 38 21 32 Z"/>
+  </g>
+  <!-- The tape measure around the wrist. -->
+  <rect x="20" y="42" width="24" height="9" rx="2" fill="#c9a04e"/>
+  <path d="M24 42 V46 M28 42 V48 M32 42 V46 M36 42 V48 M40 42 V46" stroke="#2f4a3a" stroke-width="1.5"/>
+</svg>
