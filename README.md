@@ -1,6 +1,6 @@
 # BMI with a wrist
 
-A body mass index that includes wrist circumference, a cheap measure of frame size:
+A new formula that generalizes the body mass index. It takes into account the circumference of the wrist, in addition to weight and height:
 
     I = 3.35 * W / (H^1.73 * C^0.48)
 

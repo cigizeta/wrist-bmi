@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BMI with a wrist</title>
-<meta name="description" content="A body mass index that includes wrist circumference, with exponents fitted on data.">
+<meta name="description" content="A new formula that generalizes the body mass index, by taking into account the circumference of the wrist.">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
 /* The same palette and layout as cigizeta.github.io, light and dark. */
@@ -68,13 +68,13 @@ td:last-child,th:last-child{padding-right:0}
 <section class="hero">
 <h1>BMI with a wrist</h1>
 <img src="icon.svg" alt="" width="112" height="112">
-<p>BMI treats two people of the same height as if they had the same skeleton. Wrist circumference is a cheap measure of frame size, so this formula includes it.</p>
+<p>BMI treats two people of the same height as if they had the same skeleton. We propose a new formula that generalizes it. It takes into account the circumference of the wrist, a cheap measure of frame size, in addition to weight and height. In our data, it correlates with body fat better than BMI does.</p>
 </section>
 
 <div class="formula" role="img" aria-label="I equals k times W, divided by H to the p times C to the q">
 <span>I = k</span><span class="frac"><span>W</span><span>H<sup>p</sup> C<sup>q</sup></span></span>
 </div>
-<p>W is weight in kg, H is height in metres, C is wrist circumference in cm. The constants k, p and q are open to calibration. With p = 2, q = 0 and k = 1, this is the ordinary BMI.</p>
+<p>W is weight in kg, H is height in metres, C is wrist circumference in cm. The constants k, p and q are open to calibration. With p = 2, q = 0 and k = 1, this is the ordinary BMI: that is why we say that the formula generalizes it.</p>
 
 <h2>The result</h2>
 <p>We fitted the constants on 250 men and 184 women, and ended with one formula for everyone:</p>
